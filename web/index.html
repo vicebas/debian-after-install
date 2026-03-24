@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>debian-after-install</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <header class="mb-8">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 class="text-3xl font-semibold tracking-tight">debian-after-install</h1>
+          <p class="text-slate-400 mt-2">Config-driven local installer for Pop!_OS and Ubuntu-like systems.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-sm text-slate-300">
+          Run the app with <span class="font-mono text-slate-100">sudo</span> if you want package installs to succeed.
+        </div>
+      </div>
+    </header>
+
+    <section class="grid xl:grid-cols-[1.2fr_.8fr] gap-6">
+      <div class="space-y-6">
+        <div class="rounded-3xl border border-slate-800 bg-slate-900 p-5">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h2 class="text-xl font-semibold">Profiles</h2>
+              <p class="text-slate-400 text-sm mt-1">One click selects a useful bundle of tools.</p>
+            </div>
+            <div class="flex gap-2 flex-wrap" id="profileButtons"></div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-800 bg-slate-900 p-5">
+          <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+            <div>
+              <h2 class="text-xl font-semibold">Packages</h2>
+              <p class="text-slate-400 text-sm mt-1">Search, review, and choose exactly what to install.</p>
+            </div>
+            <div class="flex gap-3 items-center">
+              <input id="searchInput" type="text" placeholder="Search packages" class="w-64 rounded-2xl bg-slate-950 border border-slate-800 px-4 py-2 outline-none focus:border-slate-600" />
+              <button id="refreshBtn" class="rounded-2xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm">Refresh status</button>
+            </div>
+          </div>
+          <div id="packagesRoot" class="space-y-5"></div>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div class="rounded-3xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="text-xl font-semibold">Selection</h2>
+          <div class="mt-4 flex items-center justify-between text-sm text-slate-400">
+            <span id="selectedCount">0 selected</span>
+            <button id="clearBtn" class="text-slate-300 hover:text-white">Clear</button>
+          </div>
+          <div class="mt-4 h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full w-0 bg-emerald-500 transition-all duration-300"></div>
+          </div>
+          <div class="mt-4 flex gap-3">
+            <button id="installBtn" class="flex-1 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium px-4 py-3">Install selected</button>
+          </div>
+          <div id="selectedList" class="mt-4 space-y-2 text-sm"></div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="text-xl font-semibold">Run log</h2>
+          <div id="summary" class="mt-3 text-sm text-slate-400">No install has been run yet.</div>
+          <pre id="logBox" class="mt-4 h-[460px] overflow-auto rounded-2xl bg-slate-950 border border-slate-800 p-4 text-xs whitespace-pre-wrap"></pre>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+<script>
+let packagesData = {};
+let profilesData = {};
+let selected = new Set();
+
+const packagesRoot = document.getElementById("packagesRoot");
+const profileButtons = document.getElementById("profileButtons");
+const searchInput = document.getElementById("searchInput");
+const refreshBtn = document.getElementById("refreshBtn");
+const clearBtn = document.getElementById("clearBtn");
+const installBtn = document.getElementById("installBtn");
+const selectedCount = document.getElementById("selectedCount");
+const selectedList = document.getElementById("selectedList");
+const progressBar = document.getElementById("progressBar");
+const logBox = document.getElementById("logBox");
+const summary = document.getElementById("summary");
+
+function escapeHtml(text) {
+  return String(text || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function categoryGroups() {
+  const groups = {};
+  for (const [key, value] of Object.entries(packagesData)) {
+    const category = value.category || "Other";
+    groups[category] = groups[category] || [];
+    groups[category].push([key, value]);
+  }
+  return Object.fromEntries(Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function renderProfiles() {
+  profileButtons.innerHTML = "";
+  for (const [key, profile] of Object.entries(profilesData)) {
+    const button = document.createElement("button");
+    button.className = "rounded-2xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm";
+    button.textContent = profile.label || key;
+    button.title = profile.description || "";
+    button.onclick = () => {
+      selected = new Set(profile.packages || []);
+      updateSelectionUI();
+      renderPackages();
+    };
+    profileButtons.appendChild(button);
+  }
+}
+
+function renderPackages() {
+  const filter = searchInput.value.trim().toLowerCase();
+  const groups = categoryGroups();
+  packagesRoot.innerHTML = "";
+
+  for (const [category, items] of Object.entries(groups)) {
+    const filteredItems = items.filter(([key, value]) => {
+      const text = `${key} ${value.label} ${value.description}`.toLowerCase();
+      return !filter || text.includes(filter);
+    });
+
+    if (!filteredItems.length) continue;
+
+    const section = document.createElement("section");
+    section.className = "space-y-3";
+    section.innerHTML = `<div class="flex items-center justify-between">
+      <h3 class="text-lg font-medium">${escapeHtml(category)}</h3>
+      <span class="text-sm text-slate-500">${filteredItems.length} item(s)</span>
+    </div>`;
+
+    const grid = document.createElement("div");
+    grid.className = "grid md:grid-cols-2 gap-3";
+
+    for (const [key, value] of filteredItems) {
+      const checked = selected.has(key) ? "checked" : "";
+      const statusColor =
+        value.status === "installed"
+          ? "text-emerald-400"
+          : value.status === "not_installed"
+          ? "text-amber-400"
+          : "text-slate-400";
+
+      const card = document.createElement("label");
+      card.className = "block rounded-2xl border border-slate-800 bg-slate-950 p-4 hover:border-slate-700 cursor-pointer";
+
+      card.innerHTML = `
+        <div class="flex items-start gap-3">
+          <input type="checkbox" class="mt-1 size-4 accent-emerald-500" data-package="${escapeHtml(key)}" ${checked}>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-3">
+              <div class="font-medium">${escapeHtml(value.label)}</div>
+              <div class="text-xs ${statusColor}">${escapeHtml(value.status)}</div>
+            </div>
+            <div class="text-sm text-slate-400 mt-1">${escapeHtml(value.description || "")}</div>
+            <div class="text-xs text-slate-500 mt-2 font-mono">${escapeHtml(key)}</div>
+          </div>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    }
+
+    section.appendChild(grid);
+    packagesRoot.appendChild(section);
+  }
+
+  document.querySelectorAll("input[data-package]").forEach((checkbox) => {
+    checkbox.addEventListener("change", (event) => {
+      const key = event.target.getAttribute("data-package");
+      if (event.target.checked) {
+        selected.add(key);
+      } else {
+        selected.delete(key);
+      }
+      updateSelectionUI();
+    });
+  });
+}
+
+function updateSelectionUI() {
+  const list = Array.from(selected).sort();
+  selectedCount.textContent = `${list.length} selected`;
+  selectedList.innerHTML = list.length
+    ? list.map((key) => `<div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2">${escapeHtml(packagesData[key]?.label || key)}</div>`).join("")
+    : `<div class="text-slate-500">Nothing selected.</div>`;
+}
+
+function appendLog(text) {
+  logBox.textContent += text + "\n";
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+async function refreshData() {
+  const [packagesRes, profilesRes] = await Promise.all([
+    fetch("/api/packages"),
+    fetch("/api/profiles")
+  ]);
+
+  packagesData = await packagesRes.json();
+  profilesData = await profilesRes.json();
+
+  renderProfiles();
+  renderPackages();
+  updateSelectionUI();
+}
+
+async function runInstall() {
+  const list = Array.from(selected);
+  if (!list.length) {
+    summary.textContent = "Select at least one package.";
+    return;
+  }
+
+  logBox.textContent = "";
+  progressBar.style.width = "0%";
+  let completed = 0;
+  let ok = 0;
+  let skipped = 0;
+  let failed = 0;
+
+  summary.textContent = "Installing...";
+
+  for (const pkg of list) {
+    appendLog(`==> ${pkg}`);
+    const response = await fetch("/api/install", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ packages: [pkg] })
+    });
+
+    const data = await response.json();
+    const result = data.results[0];
+
+    if (result.status === "ok") ok += 1;
+    if (result.status === "already_installed") skipped += 1;
+    if (result.status === "failed") failed += 1;
+    if (result.status === "completed_with_warning") failed += 1;
+
+    for (const entry of result.logs || []) {
+      appendLog(`  Step ${entry.step}: ${entry.command}`);
+      if (entry.stdout) appendLog(entry.stdout.trimEnd());
+      if (entry.stderr) appendLog(entry.stderr.trimEnd());
+      appendLog(`  Return code: ${entry.returncode}`);
+    }
+
+    if (result.note) {
+      appendLog(`  Note: ${result.note}`);
+    }
+
+    appendLog(`  Status: ${result.status}`);
+    appendLog("");
+
+    completed += 1;
+    progressBar.style.width = `${Math.round((completed / list.length) * 100)}%`;
+  }
+
+  summary.textContent = `Finished. ${ok} installed, ${skipped} already installed, ${failed} with issues.`;
+  await refreshData();
+}
+
+searchInput.addEventListener("input", renderPackages);
+refreshBtn.addEventListener("click", refreshData);
+clearBtn.addEventListener("click", () => {
+  selected.clear();
+  updateSelectionUI();
+  renderPackages();
+});
+installBtn.addEventListener("click", runInstall);
+
+refreshData();
+</script>
+</body>
+</html>

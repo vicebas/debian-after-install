@@ -1,0 +1,397 @@
+{
+  "git": {
+    "label": "Git",
+    "description": "Distributed version control",
+    "category": "Base",
+    "check": "command -v git",
+    "install": [
+      "sudo apt update",
+      "sudo apt install -y git"
+    ]
+  },
+  "curl": {
+    "label": "curl",
+    "description": "HTTP client for APIs and scripts",
+    "category": "Base",
+    "check": "command -v curl",
+    "install": [
+      "sudo apt install -y curl"
+    ]
+  },
+  "wget": {
+    "label": "wget",
+    "description": "Downloader for scripts and files",
+    "category": "Base",
+    "check": "command -v wget",
+    "install": [
+      "sudo apt install -y wget"
+    ]
+  },
+  "jq": {
+    "label": "jq",
+    "description": "JSON processor for CLI workflows",
+    "category": "Base",
+    "check": "command -v jq",
+    "install": [
+      "sudo apt install -y jq"
+    ]
+  },
+  "ripgrep": {
+    "label": "ripgrep",
+    "description": "Fast recursive search",
+    "category": "Base",
+    "check": "command -v rg",
+    "install": [
+      "sudo apt install -y ripgrep"
+    ]
+  },
+  "fd": {
+    "label": "fd",
+    "description": "Friendly find replacement",
+    "category": "Base",
+    "check": "command -v fdfind || command -v fd",
+    "install": [
+      "sudo apt install -y fd-find"
+    ]
+  },
+  "htop": {
+    "label": "htop",
+    "description": "Interactive process viewer",
+    "category": "Base",
+    "check": "command -v htop",
+    "install": [
+      "sudo apt install -y htop"
+    ]
+  },
+  "tree": {
+    "label": "tree",
+    "description": "Directory tree viewer",
+    "category": "Base",
+    "check": "command -v tree",
+    "install": [
+      "sudo apt install -y tree"
+    ]
+  },
+  "tmux": {
+    "label": "tmux",
+    "description": "Terminal multiplexer",
+    "category": "Base",
+    "check": "command -v tmux",
+    "install": [
+      "sudo apt install -y tmux"
+    ]
+  },
+  "neovim": {
+    "label": "Neovim",
+    "description": "Modern terminal editor",
+    "category": "Base",
+    "check": "command -v nvim",
+    "install": [
+      "sudo apt install -y neovim"
+    ]
+  },
+  "xclip": {
+    "label": "xclip",
+    "description": "Clipboard integration for shell scripts",
+    "category": "Base",
+    "check": "command -v xclip",
+    "install": [
+      "sudo apt install -y xclip"
+    ]
+  },
+  "docker": {
+    "label": "Docker",
+    "description": "Official Docker engine and compose plugin",
+    "category": "DevOps",
+    "check": "command -v docker",
+    "install": [
+      "sudo apt remove -y docker docker-engine docker.io containerd runc || true",
+      "sudo install -m 0755 -d /etc/apt/keyrings",
+      "curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg",
+      "sudo chmod a+r /etc/apt/keyrings/docker.gpg",
+      "echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable\" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null",
+      "sudo apt update",
+      "sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
+      "sudo usermod -aG docker $SUDO_USER || sudo usermod -aG docker $USER"
+    ]
+  },
+  "lazydocker": {
+    "label": "Lazydocker",
+    "description": "Terminal UI for Docker",
+    "category": "DevOps",
+    "check": "command -v lazydocker",
+    "install": [
+      "curl -fsSL https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash"
+    ]
+  },
+  "kubectl": {
+    "label": "kubectl",
+    "description": "Kubernetes CLI",
+    "category": "DevOps",
+    "check": "command -v kubectl",
+    "install": [
+      "curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg",
+      "echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list",
+      "sudo apt update",
+      "sudo apt install -y kubectl"
+    ]
+  },
+  "awscli": {
+    "label": "AWS CLI",
+    "description": "Amazon Web Services CLI",
+    "category": "Cloud",
+    "check": "command -v aws",
+    "install": [
+      "sudo apt install -y awscli"
+    ]
+  },
+  "terraform": {
+    "label": "Terraform",
+    "description": "Infrastructure as code",
+    "category": "Cloud",
+    "check": "command -v terraform",
+    "install": [
+      "wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/hashicorp.gpg",
+      "echo \"deb [signed-by=/etc/apt/keyrings/hashicorp.gpg] https://apt.releases.hashicorp.com $(. /etc/os-release && echo $VERSION_CODENAME) main\" | sudo tee /etc/apt/sources.list.d/hashicorp.list",
+      "sudo apt update",
+      "sudo apt install -y terraform"
+    ]
+  },
+  "gh": {
+    "label": "GitHub CLI",
+    "description": "GitHub from the terminal",
+    "category": "Cloud",
+    "check": "command -v gh",
+    "install": [
+      "type -p curl >/dev/null || sudo apt install -y curl",
+      "curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg",
+      "sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg",
+      "echo \"deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null",
+      "sudo apt update",
+      "sudo apt install -y gh"
+    ]
+  },
+  "nvm": {
+    "label": "NVM",
+    "description": "Node Version Manager",
+    "category": "Runtimes",
+    "check": "[ -d \"$HOME/.nvm\" ]",
+    "install": [
+      "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash"
+    ],
+    "post_install_note": "Open a new shell or source your shell rc file to use nvm immediately."
+  },
+  "node_lts": {
+    "label": "Node LTS",
+    "description": "Latest LTS Node via nvm",
+    "category": "Runtimes",
+    "check": "bash -lc 'command -v node && node -v'",
+    "install": [
+      "bash -lc 'export NVM_DIR=\"$HOME/.nvm\" && [ -s \"$NVM_DIR/nvm.sh\" ] || curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash'",
+      "bash -lc 'export NVM_DIR=\"$HOME/.nvm\" && . \"$NVM_DIR/nvm.sh\" && nvm install --lts'"
+    ]
+  },
+  "pnpm": {
+    "label": "pnpm",
+    "description": "Fast package manager for Node",
+    "category": "Runtimes",
+    "check": "command -v pnpm",
+    "install": [
+      "bash -lc 'command -v corepack >/dev/null || true; command -v corepack >/dev/null && corepack enable'",
+      "bash -lc 'command -v corepack >/dev/null && corepack prepare pnpm@latest --activate || npm install -g pnpm'"
+    ]
+  },
+  "pyenv": {
+    "label": "pyenv",
+    "description": "Python version manager",
+    "category": "Runtimes",
+    "check": "[ -d \"$HOME/.pyenv\" ]",
+    "install": [
+      "sudo apt install -y make build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev curl llvm libncurses5-dev libncursesw5-dev xz-utils tk-dev libffi-dev liblzma-dev",
+      "curl https://pyenv.run | bash"
+    ],
+    "post_install_note": "Add pyenv init lines to your shell rc file."
+  },
+  "pipx": {
+    "label": "pipx",
+    "description": "Install Python CLI tools safely",
+    "category": "Runtimes",
+    "check": "command -v pipx",
+    "install": [
+      "sudo apt install -y pipx",
+      "pipx ensurepath || true"
+    ]
+  },
+  "poetry": {
+    "label": "Poetry",
+    "description": "Python dependency and project manager",
+    "category": "Runtimes",
+    "check": "command -v poetry",
+    "install": [
+      "curl -sSL https://install.python-poetry.org | python3 -"
+    ],
+    "post_install_note": "Poetry is usually installed into ~/.local/bin. Open a new shell if not found yet."
+  },
+  "vscode": {
+    "label": "VS Code",
+    "description": "Microsoft Visual Studio Code",
+    "category": "GUI Tools",
+    "check": "command -v code",
+    "install": [
+      "wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | sudo tee /usr/share/keyrings/packages.microsoft.gpg > /dev/null",
+      "echo \"deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main\" | sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null",
+      "sudo apt update",
+      "sudo apt install -y code"
+    ]
+  },
+  "dbeaver": {
+    "label": "DBeaver CE",
+    "description": "Database client",
+    "category": "GUI Tools",
+    "check": "command -v dbeaver || snap list dbeaver-ce >/dev/null 2>&1",
+    "install": [
+      "sudo snap install dbeaver-ce"
+    ]
+  },
+  "postman": {
+    "label": "Postman",
+    "description": "API client",
+    "category": "GUI Tools",
+    "check": "snap list postman >/dev/null 2>&1",
+    "install": [
+      "sudo snap install postman"
+    ]
+  },
+  "chrome": {
+    "label": "Google Chrome",
+    "description": "Chromium-based browser for dev testing",
+    "category": "Browsers",
+    "check": "command -v google-chrome",
+    "install": [
+      "wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo gpg --dearmor -o /usr/share/keyrings/google.gpg",
+      "echo \"deb [arch=amd64 signed-by=/usr/share/keyrings/google.gpg] http://dl.google.com/linux/chrome/deb/ stable main\" | sudo tee /etc/apt/sources.list.d/google-chrome.list > /dev/null",
+      "sudo apt update",
+      "sudo apt install -y google-chrome-stable"
+    ]
+  },
+  "firefox": {
+    "label": "Firefox",
+    "description": "Mozilla Firefox",
+    "category": "Browsers",
+    "check": "command -v firefox",
+    "install": [
+      "sudo apt install -y firefox"
+    ]
+  },
+  "brave": {
+    "label": "Brave",
+    "description": "Privacy-focused Chromium browser",
+    "category": "Browsers",
+    "check": "command -v brave-browser",
+    "install": [
+      "sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave.com/signing-key.gpg",
+      "echo \"deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main\" | sudo tee /etc/apt/sources.list.d/brave-browser-release.list > /dev/null",
+      "sudo apt update",
+      "sudo apt install -y brave-browser"
+    ]
+  },
+  "fzf": {
+    "label": "fzf",
+    "description": "Fuzzy finder for shell workflows",
+    "category": "Productivity",
+    "check": "command -v fzf",
+    "install": [
+      "sudo apt install -y fzf"
+    ]
+  },
+  "bat": {
+    "label": "bat",
+    "description": "cat with syntax highlighting",
+    "category": "Productivity",
+    "check": "command -v batcat || command -v bat",
+    "install": [
+      "sudo apt install -y bat"
+    ]
+  },
+  "zoxide": {
+    "label": "zoxide",
+    "description": "Smarter cd command",
+    "category": "Productivity",
+    "check": "command -v zoxide",
+    "install": [
+      "sudo apt install -y zoxide"
+    ]
+  },
+  "starship": {
+    "label": "Starship",
+    "description": "Cross-shell prompt",
+    "category": "Productivity",
+    "check": "command -v starship",
+    "install": [
+      "curl -sS https://starship.rs/install.sh | sh -s -- -y"
+    ]
+  },
+  "snap": {
+    "label": "Snap",
+    "description": "Snapcraft package manager",
+    "category": "Shell",
+    "check": "command -v snap",
+    "install": [
+      "sudo apt update",
+      "sudo apt install -y snapd",
+      "sudo systemctl enable --now snapd.socket"
+    ]
+  },
+  "flatpak": {
+    "label": "Flatpak",
+    "description": "Universal application sandbox and package manager",
+    "category": "Shell",
+    "check": "command -v flatpak",
+    "install": [
+      "sudo apt update",
+      "sudo apt install -y flatpak",
+      "sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
+    ],
+    "post_install_note": "Flathub repository added. A reboot may be required before Flatpak apps appear in your launcher."
+  },
+  "zsh": {
+    "label": "Zsh",
+    "description": "Z shell — powerful interactive shell",
+    "category": "Shell",
+    "check": "command -v zsh",
+    "install": [
+      "sudo apt update",
+      "sudo apt install -y zsh"
+    ],
+    "post_install_note": "Run 'chsh -s $(which zsh)' to set Zsh as your default shell, then log out and back in."
+  },
+  "ohmyzsh": {
+    "label": "Oh My Zsh",
+    "description": "Framework for managing Zsh configuration",
+    "category": "Shell",
+    "check": "[ -d \"$(eval echo ~${SUDO_USER:-$USER})/.oh-my-zsh\" ]",
+    "install": [
+      "sudo apt install -y zsh curl git",
+      "sh -c \"$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)\" \"\" --unattended"
+    ],
+    "post_install_note": "Oh My Zsh is installed. Run 'chsh -s $(which zsh)' to set Zsh as your default shell."
+  },
+  "slack": {
+    "label": "Slack",
+    "description": "Team messaging and collaboration",
+    "category": "Communication",
+    "check": "snap list slack >/dev/null 2>&1",
+    "install": [
+      "sudo snap install slack"
+    ]
+  },
+  "discord": {
+    "label": "Discord",
+    "description": "Voice, video and text chat",
+    "category": "Communication",
+    "check": "snap list discord >/dev/null 2>&1",
+    "install": [
+      "sudo snap install discord"
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "backend": {
+    "label": "Backend",
+    "description": "Core CLI, Docker, Node, Python, editor and browser",
+    "packages": [
+      "git",
+      "curl",
+      "wget",
+      "jq",
+      "ripgrep",
+      "fd",
+      "tmux",
+      "docker",
+      "nvm",
+      "node_lts",
+      "pyenv",
+      "pipx",
+      "poetry",
+      "vscode",
+      "chrome"
+    ]
+  },
+  "fullstack": {
+    "label": "Fullstack",
+    "description": "Backend profile plus frontend-friendly tools and extra browser coverage",
+    "packages": [
+      "git",
+      "curl",
+      "wget",
+      "jq",
+      "ripgrep",
+      "fd",
+      "tmux",
+      "docker",
+      "nvm",
+      "node_lts",
+      "pnpm",
+      "pyenv",
+      "pipx",
+      "poetry",
+      "vscode",
+      "chrome",
+      "firefox",
+      "postman"
+    ]
+  },
+  "devops": {
+    "label": "DevOps",
+    "description": "Containers, cloud and infrastructure tooling",
+    "packages": [
+      "git",
+      "curl",
+      "wget",
+      "jq",
+      "ripgrep",
+      "docker",
+      "lazydocker",
+      "kubectl",
+      "awscli",
+      "terraform",
+      "gh",
+      "vscode"
+    ]
+  },
+  "data": {
+    "label": "Data / Python",
+    "description": "Python-heavy setup with database and API tooling",
+    "packages": [
+      "git",
+      "curl",
+      "wget",
+      "jq",
+      "ripgrep",
+      "fd",
+      "pyenv",
+      "pipx",
+      "poetry",
+      "dbeaver",
+      "postman",
+      "vscode",
+      "chrome"
+    ]
+  },
+  "minimal": {
+    "label": "Minimal",
+    "description": "Lean starter pack",
+    "packages": [
+      "git",
+      "curl",
+      "wget",
+      "jq",
+      "ripgrep",
+      "htop",
+      "tree",
+      "tmux",
+      "vscode",
+      "firefox"
+    ]
+  }
+}
