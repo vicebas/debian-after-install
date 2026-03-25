@@ -2,7 +2,7 @@
 
 A config-driven local installer for Pop!_OS and Ubuntu-like systems.
 
-## What changed in v3
+## What's included
 
 - Package definitions moved into `config/packages.json`
 - Bundle selection moved into `config/profiles.json`

@@ -393,5 +393,57 @@
     "install": [
       "sudo snap install discord"
     ]
+  },
+  "gitkraken": {
+    "label": "GitKraken",
+    "description": "Visual Git client with merge conflict editor",
+    "category": "Version Control",
+    "check": "snap list gitkraken >/dev/null 2>&1",
+    "install": [
+      "sudo snap install gitkraken --classic"
+    ]
+  },
+  "gitg": {
+    "label": "gitg",
+    "description": "GNOME git repository viewer",
+    "category": "Version Control",
+    "check": "command -v gitg",
+    "install": [
+      "sudo apt update",
+      "sudo apt install -y gitg"
+    ]
+  },
+  "gitcola": {
+    "label": "Git Cola",
+    "description": "Sleek and powerful Git GUI",
+    "category": "Version Control",
+    "check": "command -v git-cola",
+    "install": [
+      "sudo apt update",
+      "sudo apt install -y git-cola"
+    ]
+  },
+  "termius": {
+    "label": "Termius",
+    "description": "SSH client with profile, key and host management",
+    "category": "SSH",
+    "check": "snap list termius-app >/dev/null 2>&1",
+    "install": [
+      "sudo snap install termius-app"
+    ]
+  },
+  "github_ssh": {
+    "label": "GitHub SSH",
+    "description": "Generate an SSH key and configure it for GitHub access",
+    "category": "SSH",
+    "check": "[ -f \"$(eval echo ~${SUDO_USER:-$USER})/.ssh/id_ed25519_github\" ]",
+    "install": [
+      "REAL_USER=${SUDO_USER:-$USER} && REAL_HOME=$(eval echo ~$REAL_USER) && mkdir -p \"$REAL_HOME/.ssh\" && chmod 700 \"$REAL_HOME/.ssh\"",
+      "REAL_USER=${SUDO_USER:-$USER} && REAL_HOME=$(eval echo ~$REAL_USER) && [ -f \"$REAL_HOME/.ssh/id_ed25519_github\" ] || ssh-keygen -t ed25519 -C \"github\" -f \"$REAL_HOME/.ssh/id_ed25519_github\" -N \"\"",
+      "REAL_USER=${SUDO_USER:-$USER} && REAL_HOME=$(eval echo ~$REAL_USER) && chown \"$REAL_USER:\" \"$REAL_HOME/.ssh/id_ed25519_github\" \"$REAL_HOME/.ssh/id_ed25519_github.pub\" 2>/dev/null || true",
+      "REAL_USER=${SUDO_USER:-$USER} && REAL_HOME=$(eval echo ~$REAL_USER) && grep -q 'Host github.com' \"$REAL_HOME/.ssh/config\" 2>/dev/null || { printf '\\nHost github.com\\n  User git\\n  IdentityFile ~/.ssh/id_ed25519_github\\n  IdentitiesOnly yes\\n' >> \"$REAL_HOME/.ssh/config\" && chmod 600 \"$REAL_HOME/.ssh/config\" && chown \"$REAL_USER:\" \"$REAL_HOME/.ssh/config\"; }",
+      "REAL_HOME=$(eval echo ~${SUDO_USER:-$USER}) && echo '>>> Copy this public key and add it at https://github.com/settings/keys <<<' && cat \"$REAL_HOME/.ssh/id_ed25519_github.pub\""
+    ],
+    "post_install_note": "Copy the public key printed in the logs above and add it at https://github.com/settings/keys — then verify with: ssh -T git@github.com"
   }
 }
